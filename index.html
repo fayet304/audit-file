@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071426"><meta name="description" content="Aplikasi audit aktivitas Admin dan Operator">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="style.css"><title>Audit Sentinel</title>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">AS</div><div><b>AUDIT SENTINEL</b><small>ADMIN MONITORING</small></div></div>
+  <div class="nav-label">MENU UTAMA</div>
+  <button class="nav active" data-view="dashboard">▦ <span>Dashboard</span></button>
+  <button class="nav" data-view="logs">▤ <span>Log Aktivitas</span></button>
+  <button class="nav" data-view="findings">⚑ <span>Temuan Audit</span><em id="sideFindings">0</em></button>
+  <button class="nav" data-view="guide">ⓘ <span>Panduan Data</span></button>
+  <div class="side-bottom"><div class="secure"> <span class="pulse"></span> PEMROSESAN LOKAL <small>Data diproses di perangkat ini</small></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div><div class="eyebrow">SECURITY & ACTIVITY REVIEW</div><h1 id="pageTitle">Dashboard Audit</h1></div><div class="top-actions"><span class="local-tag">● LOCAL MODE</span><button class="btn btn-primary" id="uploadTop">＋ Import Log</button></div></header>
+<section id="dashboard" class="view active">
+  <div class="welcome"><div><div class="eyebrow">PUSAT PEMANTAUAN</div><h2>Kontrol aktivitas. Temukan anomali.</h2><p>Impor log sistem untuk memulai pemeriksaan Admin dan Operator.</p></div><div class="welcome-icon">⌁</div></div>
+  <div class="stats">
+    <article class="stat"><div class="stat-label">TOTAL LOG TERBACA</div><strong id="statTotal">0</strong><small>Baris data berhasil dimuat</small></article>
+    <article class="stat"><div class="stat-label">OPERATOR TERDETEKSI</div><strong id="statOperators">0</strong><small>Akun unik pada log</small></article>
+    <article class="stat"><div class="stat-label">TEMUAN PERLU DICEK</div><strong class="warn" id="statFindings">0</strong><small>Indikasi, bukan bukti pelanggaran</small></article>
+    <article class="stat"><div class="stat-label">AKTIVITAS HARI INI</div><strong id="statToday">0</strong><small>Berdasarkan waktu pada log</small></article>
+  </div>
+  <div class="grid-two">
+    <article class="panel"><div class="panel-head"><div><h3>Ringkasan Pemeriksaan</h3><p>Jumlah aktivitas menurut kategori</p></div><span class="chip">LIVE ANALYSIS</span></div><div id="categoryBars" class="bars empty-state">Belum ada data untuk dianalisis.</div></article>
+    <article class="panel"><div class="panel-head"><div><h3>Aktivitas Terbaru</h3><p>Urutan waktu terbaru dari log</p></div><button class="text-btn" data-go="logs">Lihat semua →</button></div><div id="recentList" class="recent empty-state">Impor file log untuk melihat aktivitas.</div></article>
+  </div>
+  <article class="panel import-panel"><div class="upload-symbol">⇧</div><div><h3>Mulai audit dengan mengimpor log</h3><p>Format CSV dengan kolom waktu, operator, aktivitas, dan detail. File tidak dikirim ke server.</p></div><button class="btn btn-primary" id="uploadMain">Pilih File CSV</button></article>
+</section>
+<section id="logs" class="view">
+ <div class="toolbar"><div><h2>Log Aktivitas</h2><p>Telusuri seluruh catatan yang berhasil diimpor.</p></div><div class="toolbar-actions"><input id="searchInput" placeholder="Cari operator / aktivitas…"><select id="typeFilter"><option value="">Semua aktivitas</option><option>Login</option><option>Logout</option><option>Penarikan / Withdrawal</option><option>Deposit</option><option>Perubahan saldo</option><option>Edit transaksi</option><option>Edit data pemain</option><option>Hapus data</option><option>Perubahan rekening</option><option>Perubahan password</option><option>Perubahan status pemain</option><option>Tambah pemain</option><option>Lainnya</option></select><input id="dateFilter" type="date"></div></div>
+ <div class="panel table-panel"><div class="table-meta"><span id="logCount">0 catatan</span><button class="text-btn" id="clearFilters">Reset filter</button></div><div class="table-wrap"><table><thead><tr><th>WAKTU</th><th>OPERATOR</th><th>AKTIVITAS</th><th>DETAIL</th><th>STATUS</th></tr></thead><tbody id="logTable"><tr><td colspan="5" class="empty-cell">Belum ada log. Silakan impor file CSV.</td></tr></tbody></table></div></div>
+</section>
+<section id="findings" class="view">
+ <div class="toolbar"><div><h2>Temuan Audit</h2><p>Indikasi yang perlu diverifikasi dengan bukti sumber.</p></div><button class="btn btn-outline" id="exportFindings">↓ Ekspor Temuan CSV</button></div>
+ <div class="notice">⚠️ <div><b>Penting:</b> sistem menandai pola berdasarkan data yang tersedia. Status “Perlu diperiksa” bukan kesimpulan bahwa operator melakukan kecurangan.</div></div>
+ <div id="findingList" class="finding-list"><div class="panel empty-state">Belum ada temuan. Impor log untuk menjalankan pemeriksaan.</div></div>
+</section>
+<section id="guide" class="view">
+ <div class="toolbar"><div><h2>Panduan Data Audit</h2><p>Siapkan ekspor log dari website atau sistem sumber.</p></div></div>
+ <div class="panel guide"><h3>Format CSV yang disarankan</h3><p>Nama kolom dapat menggunakan variasi bahasa Indonesia atau Inggris. Minimal tersedia waktu, operator, dan aktivitas.</p>
+ <div class="code-sample">timestamp,operator,activity,details,old_value,new_value,ip<br>2026-11-30 08:15:00,admin01,login,Login berhasil,,,,192.168.1.10<br>2026-11-30 09:20:00,op02,perubahan saldo,Saldo akun berubah,1000000,500000,192.168.1.11</div>
+ <h3>Jenis pemeriksaan otomatis</h3><ul><li>Login atau aktivitas di luar rentang jam kerja yang dikonfigurasi.</li><li>Perubahan saldo dengan nilai sebelum/sesudah yang berbeda.</li><li>Aktivitas edit transaksi, hapus data, dan perubahan rekening.</li><li>Baris log tanpa identitas operator atau tanpa waktu yang valid.</li><li>Urutan waktu tidak wajar pada data yang diimpor.</li></ul>
+ <h3>Privasi dan batasan</h3><p>Analisis berjalan lokal di browser/perangkat. Aplikasi hanya dapat memeriksa informasi yang memang ada di file log. Untuk audit yang lebih lengkap, ekspor log harus memuat ID transaksi, operator, timestamp, nilai lama/baru, dan catatan perubahan.</p>
+ <button class="btn btn-outline" id="downloadSample">↓ Unduh contoh CSV</button></div>
+</section>
+<input id="fileInput" type="file" accept=".csv,text/csv" hidden>
+<footer> AUDIT SENTINEL <span>•</span> Audit berbasis data log yang diimpor</footer>
+</main></div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body></html>
