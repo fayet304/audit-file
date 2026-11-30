@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Laporan Audit Aktivitas Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS untuk membaca file Excel (.xlsx, .xls) dan CSV -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -53,6 +55,10 @@
       border-color: #38BDF8;
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
     }
+    .drop-zone-active {
+      border-color: #06B6D4 !important;
+      background: rgba(6, 182, 212, 0.12) !important;
+    }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -73,9 +79,9 @@
 
   <!-- Navbar / Header -->
   <header class="sticky top-0 z-30 glass-card border-b border-blue-500/20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-600/30">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-600/30 shrink-0">
           <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
           </svg>
@@ -84,12 +90,16 @@
           <h1 class="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-white via-blue-100 to-cyan-300 bg-clip-text text-transparent">
             LAPORAN AUDIT AKTIVITAS ADMIN
           </h1>
-          <p class="text-xs text-slate-400">Sistem Monitoring Kepatuhan SOP, Shift & Rekonsiliasi Operasional</p>
+          <p class="text-xs text-slate-400">Sistem Monitoring Kepatuhan SOP, Shift & Import File Log Audit</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="copySummaryReport()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 transition flex items-center gap-1.5">
+        <button onclick="openUploadModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-cyan-950/80 hover:bg-cyan-900/90 text-cyan-300 border border-cyan-500/40 transition flex items-center gap-1.5 shadow-md shadow-cyan-950/40">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Upload File Log
+        </button>
+        <button onclick="copySummaryReport()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
           Salin Laporan
         </button>
@@ -99,7 +109,7 @@
         </button>
         <button onclick="openModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white shadow-lg shadow-blue-600/25 transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-          Tambah Log Audit
+          Tambah Manual
         </button>
       </div>
     </div>
@@ -118,7 +128,7 @@
         </div>
         <div class="mt-3 flex items-baseline gap-2">
           <p id="kpiTotal" class="text-2xl sm:text-3xl font-bold text-white">0</p>
-          <span class="text-xs text-slate-400">log tercatat</span>
+          <span class="text-xs text-slate-400">log diaudit</span>
         </div>
       </div>
 
@@ -166,7 +176,7 @@
     <section class="glass-card rounded-2xl p-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="lg:col-span-2 relative">
-          <input type="text" id="searchInput" oninput="renderLogs()" placeholder="Cari nama admin, aktivitas, catatan, atau platform..." class="w-full glass-input rounded-xl pl-10 pr-4 py-2.5 text-sm placeholder-slate-500">
+          <input type="text" id="searchInput" oninput="renderLogs()" placeholder="Cari nama admin, aktivitas, catatan, atau kategori..." class="w-full glass-input rounded-xl pl-10 pr-4 py-2.5 text-sm placeholder-slate-500">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </div>
 
@@ -192,6 +202,9 @@
           </select>
           <button onclick="resetFilters()" title="Reset Filter" class="px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+          <button onclick="clearAllLogs()" title="Hapus Semua Data" class="px-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/30 text-rose-300 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
           </button>
         </div>
       </div>
@@ -229,12 +242,89 @@
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
       </div>
       <h3 class="text-base font-semibold text-white">Tidak ada log audit ditemukan</h3>
-      <p class="text-xs text-slate-400 mt-1">Ubah filter pencarian atau klik "Tambah Log Audit" untuk mencatat aktivitas baru.</p>
+      <p class="text-xs text-slate-400 mt-1">Upload file log (.csv, .xlsx, .txt) atau klik "Tambah Manual" untuk mulai mengaudit.</p>
     </div>
 
   </main>
 
-  <!-- Modal Tambah / Edit Log -->
+  <!-- Modal Upload File Log -->
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-2xl rounded-2xl border border-cyan-500/30 overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/80 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-white">Upload File Log untuk Diaudit</h2>
+            <p class="text-[11px] text-slate-400">Mendukung format .CSV, .XLSX, .XLS, dan .TXT / .LOG</p>
+          </div>
+        </div>
+        <button onclick="closeUploadModal()" class="text-slate-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4">
+        <!-- Drop Zone -->
+        <div id="dropZone" onclick="document.getElementById('fileInput').click()" class="border-2 border-dashed border-blue-500/35 hover:border-cyan-400/70 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-950/40">
+          <input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.txt,.log" class="hidden" onchange="handleFileSelect(event)">
+          <svg class="w-10 h-10 text-cyan-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <p class="text-sm font-semibold text-white">Klik untuk pilih file atau seret (drag & drop) ke sini</p>
+          <p id="selectedFileName" class="text-xs text-slate-400 mt-1">Belum ada file dipilih</p>
+        </div>
+
+        <!-- Opsi Import & Template -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+          <div class="flex items-center gap-4 text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-200">
+              <input type="radio" name="importMode" value="append" checked class="accent-cyan-500">
+              Gabungkan dengan data saat ini
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-200">
+              <input type="radio" name="importMode" value="replace" class="accent-cyan-500">
+              Ganti semua data lama
+            </label>
+          </div>
+          <button type="button" onclick="downloadTemplateCSV()" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 underline text-left sm:text-right">
+            Download Template CSV
+          </button>
+        </div>
+
+        <!-- Preview Hasil Parsing -->
+        <div id="previewSection" class="hidden space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-cyan-300">Preview Data Terbaca (<span id="previewCount">0</span> baris):</span>
+            <span class="text-[11px] text-slate-400">Status otomatis dideteksi dari kata kunci log</span>
+          </div>
+          <div class="max-h-48 overflow-auto rounded-xl border border-slate-800 bg-slate-950/70">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900 text-slate-400 sticky top-0">
+                <tr>
+                  <th class="py-2 px-3">Tanggal/Jam</th>
+                  <th class="py-2 px-3">Admin</th>
+                  <th class="py-2 px-3">Aktivitas</th>
+                  <th class="py-2 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="previewTableBody" class="divide-y divide-slate-800/70 text-slate-300"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-800 bg-slate-900/80 flex justify-end gap-2 shrink-0">
+        <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Batal</button>
+        <button type="button" id="confirmImportBtn" disabled onclick="confirmImport()" class="px-5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-blue-600 to-cyan-600 disabled:opacity-40 disabled:cursor-not-allowed hover:from-blue-500 hover:to-cyan-500 text-white shadow-lg shadow-blue-600/25 transition">
+          Masukkan ke Audit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Log Manual -->
   <div id="auditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="glass-card w-full max-w-lg rounded-2xl border border-blue-500/30 overflow-hidden shadow-2xl">
       <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/70">
@@ -283,6 +373,7 @@
               <option value="Serah Terima Shift">Serah Terima Shift</option>
               <option value="Validasi Akun & Bonus">Validasi Akun & Bonus</option>
               <option value="Keamanan & Akses IP">Keamanan & Akses IP</option>
+              <option value="Log Sistem / Umum">Log Sistem / Umum</option>
             </select>
           </div>
           <div>
@@ -320,7 +411,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'admin_audit_logs_v1';
+    const STORAGE_KEY = 'admin_audit_logs_v2';
+    let parsedUploadData = [];
 
     function getTodayDate() {
       const now = new Date();
@@ -386,7 +478,7 @@
       toast.classList.remove('translate-y-20', 'opacity-0');
       setTimeout(() => {
         toast.classList.add('translate-y-20', 'opacity-0');
-      }, 2800);
+      }, 3000);
     }
 
     function getStatusBadge(status) {
@@ -458,8 +550,8 @@
       tbody.innerHTML = filtered.map(item => `
         <tr class="hover:bg-blue-950/30 transition">
           <td class="py-3.5 px-4 whitespace-nowrap">
-            <div class="font-semibold text-white">${item.time} WIB</div>
-            <div class="text-xs text-slate-400">${item.date} • <span class="text-cyan-400">${item.shift}</span></div>
+            <div class="font-semibold text-white">${escapeHtml(item.time)} WIB</div>
+            <div class="text-xs text-slate-400">${escapeHtml(item.date)} • <span class="text-cyan-400">${escapeHtml(item.shift)}</span></div>
           </td>
           <td class="py-3.5 px-4 whitespace-nowrap">
             <div class="font-medium text-blue-200">${escapeHtml(item.admin)}</div>
@@ -501,7 +593,7 @@
           </p>
           <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-xs text-slate-400">
             <div>
-              <span class="font-semibold text-blue-200">${escapeHtml(item.admin)}</span> • ${item.shift} (${item.time})
+              <span class="font-semibold text-blue-200">${escapeHtml(item.admin)}</span> • ${escapeHtml(item.shift)} (${escapeHtml(item.time)})
             </div>
             <div class="flex items-center gap-1.5">
               <button onclick="editLog('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-blue-300">Edit</button>
@@ -513,13 +605,213 @@
     }
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
+    // --- FITUR UPLOAD & PARSING FILE ---
+    function openUploadModal() {
+      parsedUploadData = [];
+      document.getElementById('fileInput').value = '';
+      document.getElementById('selectedFileName').textContent = 'Belum ada file dipilih';
+      document.getElementById('previewSection').classList.add('hidden');
+      document.getElementById('confirmImportBtn').disabled = true;
+      document.getElementById('uploadModal').classList.remove('hidden');
+      document.getElementById('uploadModal').classList.add('flex');
+    }
+
+    function closeUploadModal() {
+      document.getElementById('uploadModal').classList.add('hidden');
+      document.getElementById('uploadModal').classList.remove('flex');
+    }
+
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('drop-zone-active');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('drop-zone-active');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drop-zone-active');
+      if (e.dataTransfer.files.length) {
+        processUploadedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function handleFileSelect(e) {
+      if (e.target.files.length) {
+        processUploadedFile(e.target.files[0]);
+      }
+    }
+
+    function detectStatusFromText(text) {
+      const lower = String(text || '').toLowerCase();
+      if (lower.includes('pelanggaran') || lower.includes('penalti') || lower.includes('fraud') || lower.includes('selisih') || lower.includes('salah') || lower.includes('double ip') || lower.includes('error') || lower.includes('gagal')) {
+        return 'Pelanggaran';
+      }
+      if (lower.includes('peringatan') || lower.includes('delay') || lower.includes('telat') || lower.includes('lambat') || lower.includes('warning') || lower.includes('lewat')) {
+        return 'Peringatan';
+      }
+      return 'Sesuai SOP';
+    }
+
+    function inferShiftFromTime(timeStr) {
+      const hour = parseInt(String(timeStr || '08:00').split(':')[0], 10);
+      if (isNaN(hour)) return 'Pagi';
+      if (hour >= 7 && hour < 14) return 'Pagi';
+      if (hour >= 14 && hour < 21) return 'Middle';
+      return 'Malam';
+    }
+
+    function processUploadedFile(file) {
+      document.getElementById('selectedFileName').textContent = `File terpilih: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      const ext = file.name.split('.').pop().toLowerCase();
+
+      if (ext === 'txt' || ext === 'log') {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const lines = e.target.result.split(/\r?\n/).filter(l => l.trim().length > 0);
+          parsedUploadData = lines.map((line, idx) => {
+            const dateMatch = line.match(/(\d{4}-\d{2}-\d{2})/);
+            const timeMatch = line.match(/(\d{2}:\d{2})/);
+            const date = dateMatch ? dateMatch[1] : getTodayDate();
+            const time = timeMatch ? timeMatch[1] : '00:00';
+
+            let admin = 'Admin Log';
+            const bracketMatch = line.match(/\[([^\]]+)\]/g);
+            if (bracketMatch && bracketMatch.length > 1) {
+              admin = bracketMatch[1].replace(/[\[\]]/g, '');
+            } else if (line.includes(' - ')) {
+              const parts = line.split(' - ');
+              if (parts[1] && parts[1].length < 30) admin = parts[1].trim();
+            }
+
+            return {
+              id: 'IMP-' + Date.now() + '-' + idx,
+              date,
+              time,
+              admin,
+              shift: inferShiftFromTime(time),
+              category: 'Log Sistem / Umum',
+              activity: line.slice(0, 65) + (line.length > 65 ? '...' : ''),
+              notes: line.trim(),
+              status: detectStatusFromText(line)
+            };
+          });
+          showUploadPreview();
+        };
+        reader.readAsText(file);
+      } else {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          parsedUploadData = rows.map((row, idx) => {
+            const norm = {};
+            Object.keys(row).forEach(k => {
+              norm[k.toLowerCase().trim()] = String(row[k]).trim();
+            });
+
+            const date = norm['tanggal'] || norm['date'] || norm['tgl'] || getTodayDate();
+            const time = norm['jam'] || norm['waktu'] || norm['time'] || '09:00';
+            const admin = norm['admin'] || norm['nama admin'] || norm['staff'] || norm['user'] || norm['operator'] || 'Admin';
+            const shift = norm['shift'] || inferShiftFromTime(time);
+            const category = norm['kategori'] || norm['category'] || norm['jenis'] || 'Log Sistem / Umum';
+            const activity = norm['aktivitas'] || norm['activity'] || norm['aksi'] || norm['action'] || norm['kegiatan'] || 'Aktivitas Terimpor';
+            const notes = norm['catatan'] || norm['detail'] || norm['keterangan'] || norm['notes'] || norm['temuan'] || activity;
+            const rawStatus = norm['status'] || norm['hasil'] || '';
+
+            let status = 'Sesuai SOP';
+            if (rawStatus) {
+              status = detectStatusFromText(rawStatus);
+            } else {
+              status = detectStatusFromText(`${activity} ${notes}`);
+            }
+
+            return {
+              id: 'IMP-' + Date.now() + '-' + idx,
+              date,
+              time,
+              admin,
+              shift,
+              category,
+              activity,
+              notes,
+              status
+            };
+          }).filter(item => item.activity || item.notes);
+
+          showUploadPreview();
+        };
+        reader.readAsArrayBuffer(file);
+      }
+    }
+
+    function showUploadPreview() {
+      const previewSec = document.getElementById('previewSection');
+      const previewBody = document.getElementById('previewTableBody');
+      const confirmBtn = document.getElementById('confirmImportBtn');
+
+      document.getElementById('previewCount').textContent = parsedUploadData.length;
+      if (parsedUploadData.length === 0) {
+        previewSec.classList.add('hidden');
+        confirmBtn.disabled = true;
+        showToast('File kosong atau format kolom tidak terbaca');
+        return;
+      }
+
+      previewBody.innerHTML = parsedUploadData.slice(0, 15).map(item => `
+        <tr>
+          <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(item.date)} ${escapeHtml(item.time)}</td>
+          <td class="py-2 px-3 whitespace-nowrap text-blue-300">${escapeHtml(item.admin)}</td>
+          <td class="py-2 px-3">${escapeHtml(item.activity)}</td>
+          <td class="py-2 px-3 whitespace-nowrap">${getStatusBadge(item.status)}</td>
+        </tr>
+      `).join('');
+
+      previewSec.classList.remove('hidden');
+      confirmBtn.disabled = false;
+    }
+
+    function confirmImport() {
+      if (parsedUploadData.length === 0) return;
+      const mode = document.querySelector('input[name="importMode"]:checked').value;
+      if (mode === 'replace') {
+        logs = [...parsedUploadData];
+      } else {
+        logs = [...parsedUploadData, ...logs];
+      }
+      persistLogs();
+      closeUploadModal();
+      renderLogs();
+      showToast(`${parsedUploadData.length} baris log berhasil dimasukkan ke audit!`);
+    }
+
+    function downloadTemplateCSV() {
+      const headers = ['Tanggal', 'Jam', 'Admin', 'Shift', 'Kategori', 'Aktivitas', 'Catatan', 'Status'];
+      const sample = [
+        [getTodayDate(), '09:00', 'Neang (Tim 1)', 'Pagi', 'Deposit & Withdraw', 'Proses Deposit #10293', 'Masuk mutasi dan diproses dalam 45 detik', 'Sesuai SOP'],
+        [getTodayDate(), '15:30', 'Nandi (Tim 3)', 'Middle', 'LiveChat / CS', 'Balas Chat Kendala Login', 'Respon sedikit lambat 3 menit karena antrean', 'Peringatan']
+      ];
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...sample.map(r => r.map(v => `"${v}"`).join(','))].join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', 'Template_Log_Audit_Admin.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // --- CRUD MANUAL ---
     function openModal() {
       document.getElementById('auditForm').reset();
       document.getElementById('editId').value = '';
@@ -589,6 +881,14 @@
       persistLogs();
       renderLogs();
       showToast('Log audit dihapus');
+    }
+
+    function clearAllLogs() {
+      if (!confirm('Yakin ingin menghapus SEMUA data log yang tersimpan saat ini?')) return;
+      logs = [];
+      persistLogs();
+      renderLogs();
+      showToast('Semua data log telah dikosongkan');
     }
 
     function cycleStatus(id) {
