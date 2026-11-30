@@ -94,19 +94,19 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openUploadModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-cyan-950/80 hover:bg-cyan-900/90 text-cyan-300 border border-cyan-500/40 transition flex items-center gap-1.5 shadow-md shadow-cyan-950/40">
+        <button type="button" onclick="openUploadModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-cyan-950/80 hover:bg-cyan-900/90 text-cyan-300 border border-cyan-500/40 transition flex items-center gap-1.5 shadow-md shadow-cyan-950/40">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
           Upload File Log
         </button>
-        <button onclick="copySummaryReport()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition flex items-center gap-1.5">
+        <button type="button" onclick="copySummaryReport()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
           Salin Laporan
         </button>
-        <button onclick="exportToCSV()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-blue-300 border border-blue-500/30 transition flex items-center gap-1.5">
+        <button type="button" onclick="exportToCSV()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-blue-300 border border-blue-500/30 transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
           Export CSV
         </button>
-        <button onclick="openModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white shadow-lg shadow-blue-600/25 transition flex items-center gap-1.5">
+        <button type="button" onclick="openModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white shadow-lg shadow-blue-600/25 transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
           Tambah Manual
         </button>
@@ -199,10 +199,10 @@
             <option value="Peringatan">Peringatan</option>
             <option value="Pelanggaran">Pelanggaran</option>
           </select>
-          <button onclick="resetFilters()" title="Reset Filter" class="px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
+          <button type="button" onclick="resetFilters()" title="Reset Filter" class="px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
           </button>
-          <button onclick="clearAllLogs()" title="Hapus Semua Data" class="px-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/30 text-rose-300 transition">
+          <button type="button" onclick="clearAllLogs()" title="Hapus Semua Data" class="px-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/30 text-rose-300 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
           </button>
         </div>
@@ -237,11 +237,11 @@
     <section id="paginationBar" class="hidden glass-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-400">
       <div id="paginationInfo">Menampilkan 0 - 0 dari 0 log</div>
       <div class="flex items-center gap-2">
-        <button id="prevPageBtn" onclick="changePage(-1)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700 transition">
+        <button type="button" id="prevPageBtn" onclick="changePage(-1)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700 transition">
           Sebelumnya
         </button>
         <span id="pageIndicator" class="px-2 font-semibold text-cyan-300">Hal 1 / 1</span>
-        <button id="nextPageBtn" onclick="changePage(1)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700 transition">
+        <button type="button" id="nextPageBtn" onclick="changePage(1)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700 transition">
           Berikutnya
         </button>
       </div>
@@ -271,7 +271,7 @@
             <p class="text-[11px] text-slate-400">Mendukung format .CSV, .XLSX, .XLS, dan .TXT / .LOG (termasuk log berukuran besar)</p>
           </div>
         </div>
-        <button onclick="closeUploadModal()" class="text-slate-400 hover:text-white transition">
+        <button type="button" onclick="closeUploadModal()" class="text-slate-400 hover:text-white transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -337,7 +337,7 @@
     <div class="glass-card w-full max-w-lg rounded-2xl border border-blue-500/30 overflow-hidden shadow-2xl">
       <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/70">
         <h2 id="modalTitle" class="text-base font-bold text-white">Tambah Log Audit Aktivitas</h2>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white transition">
+        <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -419,7 +419,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'admin_audit_logs_v3';
+    const STORAGE_KEY = 'admin_audit_logs_v4';
     const PAGE_SIZE = 100;
     let currentPage = 1;
     let parsedUploadData = [];
@@ -593,15 +593,15 @@
             ${escapeHtml(item.notes)}
           </td>
           <td class="py-3.5 px-4 whitespace-nowrap">
-            <button onclick="cycleStatus('${item.id}')" title="Klik untuk ubah status cepat" class="cursor-pointer hover:opacity-80 transition">
+            <button type="button" onclick="cycleStatus('${item.id}')" title="Klik untuk ubah status cepat" class="cursor-pointer hover:opacity-80 transition">
               ${getStatusBadge(item.status)}
             </button>
           </td>
           <td class="py-3.5 px-4 whitespace-nowrap text-right space-x-1">
-            <button onclick="editLog('${item.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-blue-600/30 text-slate-300 hover:text-blue-300 transition" title="Edit">
+            <button type="button" onclick="editLog('${item.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-blue-600/30 text-slate-300 hover:text-blue-300 transition" title="Edit">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
             </button>
-            <button onclick="deleteLog('${item.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/30 text-slate-300 hover:text-rose-400 transition" title="Hapus">
+            <button type="button" onclick="deleteLog('${item.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/30 text-slate-300 hover:text-rose-400 transition" title="Hapus">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </button>
           </td>
@@ -615,7 +615,7 @@
               <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/20">${escapeHtml(item.category)}</span>
               <h4 class="font-semibold text-white text-sm mt-1.5">${escapeHtml(item.activity)}</h4>
             </div>
-            <button onclick="cycleStatus('${item.id}')">${getStatusBadge(item.status)}</button>
+            <button type="button" onclick="cycleStatus('${item.id}')">${getStatusBadge(item.status)}</button>
           </div>
           <p class="text-xs text-slate-300 bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/80 leading-relaxed">
             ${escapeHtml(item.notes)}
@@ -625,8 +625,8 @@
               <span class="font-semibold text-blue-200">${escapeHtml(item.admin)}</span> • ${escapeHtml(item.shift)} (${escapeHtml(item.time)})
             </div>
             <div class="flex items-center gap-1.5">
-              <button onclick="editLog('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-blue-300">Edit</button>
-              <button onclick="deleteLog('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-rose-400">Hapus</button>
+              <button type="button" onclick="editLog('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-blue-300">Edit</button>
+              <button type="button" onclick="deleteLog('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-rose-400">Hapus</button>
             </div>
           </div>
         </div>
@@ -856,7 +856,9 @@
         if (ext === 'txt' || ext === 'log') {
           const reader = new FileReader();
           reader.onload = function(e) {
-            const lines = String(e.target.result || '').split(/?
+            const rawText = String(e.target.result || '');
+            const lines = rawText.split(/
+?
 /).filter(l => l.trim().length > 0);
             parsedUploadData = lines.map((line, idx) => {
               const dateMatch = line.match(/(\d{4}-\d{2}-\d{2})/);
@@ -984,14 +986,17 @@
         [getTodayDate(), '09:00', 'Neang (Tim 1)', 'Pagi', 'Deposit & Withdraw', 'Proses Deposit #10293', 'Masuk mutasi dan diproses dalam 45 detik', 'Sesuai SOP'],
         [getTodayDate(), '15:30', 'Nandi (Tim 3)', 'Middle', 'LiveChat / CS', 'Balas Chat Kendala Login', 'Respon sedikit lambat 3 menit karena antrean', 'Peringatan']
       ];
-      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...sample.map(r => r.map(v => `"${v}"`).join(','))].join('
+      const rowsStr = [headers.join(','), ...sample.map(r => r.map(v => `"${v}"`).join(','))].join('
 ');
+      const blob = new Blob([rowsStr], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('href', url);
       link.setAttribute('download', 'Template_Log_Audit_Admin.csv');
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     }
 
     // --- CRUD MANUAL ---
@@ -1144,15 +1149,17 @@
         i.id, i.date, i.time, i.admin, i.shift, i.category, i.activity, i.notes, i.status
       ].map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(','));
 
-      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('
+      const csvString = [headers.join(','), ...rows].join('
 ');
-      const encodedUri = encodeURI(csvContent);
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
+      link.setAttribute('href', url);
       link.setAttribute('download', `Laporan_Audit_Admin_${getTodayDate()}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
       showToast('File CSV berhasil diunduh');
     }
 
