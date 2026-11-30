@@ -1,0 +1,4 @@
+timestamp,operator,activity,details,old_value,new_value,ip
+2026-11-30 08:15:00,admin01,login,Login berhasil,,,192.168.1.10
+2026-11-30 09:20:00,op02,perubahan saldo,Saldo akun berubah,1000000,500000,192.168.1.11
+2026-11-30 10:05:00,admin01,hapus data,Menghapus transaksi TRX-001,,,192.168.1.10
