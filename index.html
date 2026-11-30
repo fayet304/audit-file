@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Audit Aktivitas Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#060B19',
+            midnight: '#0B132B',
+            electric: '#2563EB',
+            cyanGlow: '#06B6D4'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #060B19;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.12), transparent 35%);
+      color: #F8FAFC;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+    }
+    .glass-input {
+      background: rgba(6, 11, 25, 0.75);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      color: #F8FAFC;
+      transition: all 0.2s ease;
+    }
+    .glass-input:focus {
+      outline: none;
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060B19;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E3A8A;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2563EB;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-600 selection:text-white pb-12">
+
+  <!-- Navbar / Header -->
+  <header class="sticky top-0 z-30 glass-card border-b border-blue-500/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-600/30">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-white via-blue-100 to-cyan-300 bg-clip-text text-transparent">
+            LAPORAN AUDIT AKTIVITAS ADMIN
+          </h1>
+          <p class="text-xs text-slate-400">Sistem Monitoring Kepatuhan SOP, Shift & Rekonsiliasi Operasional</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="copySummaryReport()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          Salin Laporan
+        </button>
+        <button onclick="exportToCSV()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-blue-300 border border-blue-500/30 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Export CSV
+        </button>
+        <button onclick="openModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white shadow-lg shadow-blue-600/25 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Tambah Log Audit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+    <!-- KPI Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Aktivitas</span>
+          <span class="p-2 rounded-lg bg-blue-500/15 text-blue-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <p id="kpiTotal" class="text-2xl sm:text-3xl font-bold text-white">0</p>
+          <span class="text-xs text-slate-400">log tercatat</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Kepatuhan SOP</span>
+          <span class="p-2 rounded-lg bg-emerald-500/15 text-emerald-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <p id="kpiCompliance" class="text-2xl sm:text-3xl font-bold text-emerald-400">0%</p>
+          <span id="kpiOkCount" class="text-xs text-slate-400">0 sesuai</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Peringatan / Delay</span>
+          <span class="p-2 rounded-lg bg-amber-500/15 text-amber-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <p id="kpiWarning" class="text-2xl sm:text-3xl font-bold text-amber-400">0</p>
+          <span class="text-xs text-slate-400">perlu evaluasi</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Pelanggaran Kritis</span>
+          <span class="p-2 rounded-lg bg-rose-500/15 text-rose-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <p id="kpiViolation" class="text-2xl sm:text-3xl font-bold text-rose-400">0</p>
+          <span class="text-xs text-slate-400">kena sanksi/penalti</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Search Bar -->
+    <section class="glass-card rounded-2xl p-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="lg:col-span-2 relative">
+          <input type="text" id="searchInput" oninput="renderLogs()" placeholder="Cari nama admin, aktivitas, catatan, atau platform..." class="w-full glass-input rounded-xl pl-10 pr-4 py-2.5 text-sm placeholder-slate-500">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+
+        <div>
+          <input type="date" id="filterDate" onchange="renderLogs()" class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-slate-200">
+        </div>
+
+        <div>
+          <select id="filterShift" onchange="renderLogs()" class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-slate-200">
+            <option value="ALL">Semua Shift</option>
+            <option value="Pagi">Shift Pagi</option>
+            <option value="Middle">Shift Middle</option>
+            <option value="Malam">Shift Malam</option>
+          </select>
+        </div>
+
+        <div class="flex gap-2">
+          <select id="filterStatus" onchange="renderLogs()" class="w-full glass-input rounded-xl px-3.5 py-2.5 text-sm text-slate-200">
+            <option value="ALL">Semua Status</option>
+            <option value="Sesuai SOP">Sesuai SOP</option>
+            <option value="Peringatan">Peringatan</option>
+            <option value="Pelanggaran">Pelanggaran</option>
+          </select>
+          <button onclick="resetFilters()" title="Reset Filter" class="px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Desktop Table View -->
+    <section class="glass-card rounded-2xl overflow-hidden hidden md:block">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-blue-500/20 bg-slate-900/60 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <th class="py-3.5 px-4">Waktu & Shift</th>
+              <th class="py-3.5 px-4">Admin / Tim</th>
+              <th class="py-3.5 px-4">Kategori & Aktivitas</th>
+              <th class="py-3.5 px-4">Detail / Temuan Audit</th>
+              <th class="py-3.5 px-4">Status</th>
+              <th class="py-3.5 px-4 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="desktopTableBody" class="divide-y divide-slate-800/70 text-sm">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Mobile Card View -->
+    <section id="mobileCardContainer" class="md:hidden space-y-3">
+      <!-- Rendered by JS -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden glass-card rounded-2xl p-10 text-center">
+      <div class="w-12 h-12 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </div>
+      <h3 class="text-base font-semibold text-white">Tidak ada log audit ditemukan</h3>
+      <p class="text-xs text-slate-400 mt-1">Ubah filter pencarian atau klik "Tambah Log Audit" untuk mencatat aktivitas baru.</p>
+    </div>
+
+  </main>
+
+  <!-- Modal Tambah / Edit Log -->
+  <div id="auditModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-lg rounded-2xl border border-blue-500/30 overflow-hidden shadow-2xl">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/70">
+        <h2 id="modalTitle" class="text-base font-bold text-white">Tambah Log Audit Aktivitas</h2>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="auditForm" onsubmit="saveLog(event)" class="p-6 space-y-4">
+        <input type="hidden" id="editId">
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Tanggal</label>
+            <input type="date" id="inputDate" required class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Jam Aktivitas</label>
+            <input type="time" id="inputTime" required class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Nama Admin / Staff</label>
+            <input type="text" id="inputAdmin" required placeholder="Contoh: Raka / Tim 1" class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Shift Kerja</label>
+            <select id="inputShift" class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+              <option value="Pagi">Shift Pagi</option>
+              <option value="Middle">Shift Middle</option>
+              <option value="Malam">Shift Malam</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Kategori Aktivitas</label>
+            <select id="inputCategory" class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+              <option value="Deposit & Withdraw">Deposit & Withdraw</option>
+              <option value="LiveChat / CS">LiveChat / CS</option>
+              <option value="Rekonsiliasi Alur Kas">Rekonsiliasi Alur Kas</option>
+              <option value="Serah Terima Shift">Serah Terima Shift</option>
+              <option value="Validasi Akun & Bonus">Validasi Akun & Bonus</option>
+              <option value="Keamanan & Akses IP">Keamanan & Akses IP</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Status Kepatuhan</label>
+            <select id="inputStatus" class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+              <option value="Sesuai SOP">Sesuai SOP</option>
+              <option value="Peringatan">Peringatan</option>
+              <option value="Pelanggaran">Pelanggaran</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Judul Aktivitas</label>
+          <input type="text" id="inputActivity" required placeholder="Contoh: Proses WD #88412 & Crosscheck Mutasi" class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Detail Temuan / Catatan Auditor</label>
+          <textarea id="inputNotes" rows="3" required placeholder="Tuliskan detail waktu respon, selisih nominal, atau keterangan audit..." class="w-full glass-input rounded-xl px-3 py-2 text-sm"></textarea>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white shadow-lg shadow-blue-600/25 transition">Simpan Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 glass-card border border-cyan-500/40 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-medium text-white">
+    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+    <span id="toastMessage">Berhasil disimpan!</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'admin_audit_logs_v1';
+
+    function getTodayDate() {
+      const now = new Date();
+      return now.toISOString().split('T')[0];
+    }
+
+    const defaultLogs = [
+      {
+        id: 'LOG-101',
+        date: getTodayDate(),
+        time: '08:15',
+        admin: 'Neang (Tim 1)',
+        shift: 'Pagi',
+        category: 'Serah Terima Shift',
+        activity: 'Crosscheck Saldo Awal & Laporan Shift Malam',
+        notes: 'Saldo bank operasional dan pencatatan alur kas sesuai 100% tanpa selisih.',
+        status: 'Sesuai SOP'
+      },
+      {
+        id: 'LOG-102',
+        date: getTodayDate(),
+        time: '10:42',
+        admin: 'Galang (Tim 1)',
+        shift: 'Middle',
+        category: 'LiveChat / CS',
+        activity: 'Respon Antrean Tiket Komplain Deposit',
+        notes: 'Waktu respon pertama 3 menit 40 detik (melewati batas maksimal SOP 2 menit).',
+        status: 'Peringatan'
+      },
+      {
+        id: 'LOG-103',
+        date: getTodayDate(),
+        time: '14:20',
+        admin: 'Natan (Tim 2)',
+        shift: 'Pagi',
+        category: 'Deposit & Withdraw',
+        activity: 'Approval Withdraw Member VIP #4092',
+        notes: 'Validasi rekening tujuan dan mutasi bank tepat waktu di bawah 2 menit.',
+        status: 'Sesuai SOP'
+      },
+      {
+        id: 'LOG-104',
+        date: getTodayDate(),
+        time: '21:05',
+        admin: 'Yogi (Tim 1)',
+        shift: 'Malam',
+        category: 'Validasi Akun & Bonus',
+        activity: 'Klaim Bonus New Member Double IP',
+        notes: 'Bonus sempat diproses sebelum pengecekan kesamaan IP perangkat. Dikenakan penalti evaluasi.',
+        status: 'Pelanggaran'
+      }
+    ];
+
+    let logs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultLogs;
+
+    function persistLogs() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Sesuai SOP') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Sesuai SOP
+                </span>`;
+      }
+      if (status === 'Peringatan') {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Peringatan
+                </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Pelanggaran
+              </span>`;
+    }
+
+    function getFilteredLogs() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const dateVal = document.getElementById('filterDate').value;
+      const shiftVal = document.getElementById('filterShift').value;
+      const statusVal = document.getElementById('filterStatus').value;
+
+      return logs.filter(item => {
+        const matchQuery = !q ||
+          item.admin.toLowerCase().includes(q) ||
+          item.activity.toLowerCase().includes(q) ||
+          item.notes.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+        const matchDate = !dateVal || item.date === dateVal;
+        const matchShift = shiftVal === 'ALL' || item.shift === shiftVal;
+        const matchStatus = statusVal === 'ALL' || item.status === statusVal;
+        return matchQuery && matchDate && matchShift && matchStatus;
+      }).sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+    }
+
+    function updateKPIs(filtered) {
+      const total = filtered.length;
+      const ok = filtered.filter(i => i.status === 'Sesuai SOP').length;
+      const warning = filtered.filter(i => i.status === 'Peringatan').length;
+      const violation = filtered.filter(i => i.status === 'Pelanggaran').length;
+      const compliance = total === 0 ? 0 : Math.round((ok / total) * 100);
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiCompliance').textContent = `${compliance}%`;
+      document.getElementById('kpiOkCount').textContent = `${ok} sesuai`;
+      document.getElementById('kpiWarning').textContent = warning;
+      document.getElementById('kpiViolation').textContent = violation;
+    }
+
+    function renderLogs() {
+      const filtered = getFilteredLogs();
+      updateKPIs(filtered);
+
+      const tbody = document.getElementById('desktopTableBody');
+      const mobileContainer = document.getElementById('mobileCardContainer');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        mobileContainer.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-blue-950/30 transition">
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <div class="font-semibold text-white">${item.time} WIB</div>
+            <div class="text-xs text-slate-400">${item.date} • <span class="text-cyan-400">${item.shift}</span></div>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <div class="font-medium text-blue-200">${escapeHtml(item.admin)}</div>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded bg-blue-500/10 text-blue-300 border border-blue-500/20 mb-1">${escapeHtml(item.category)}</span>
+            <div class="font-medium text-white">${escapeHtml(item.activity)}</div>
+          </td>
+          <td class="py-3.5 px-4 text-xs text-slate-300 max-w-xs leading-relaxed">
+            ${escapeHtml(item.notes)}
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap">
+            <button onclick="cycleStatus('${item.id}')" title="Klik untuk ubah status cepat" class="cursor-pointer hover:opacity-80 transition">
+              ${getStatusBadge(item.status)}
+            </button>
+          </td>
+          <td class="py-3.5 px-4 whitespace-nowrap text-right space-x-1">
+            <button onclick="editLog('${item.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-blue-600/30 text-slate-300 hover:text-blue-300 transition" title="Edit">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            </button>
+            <button onclick="deleteLog('${item.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/30 text-slate-300 hover:text-rose-400 transition" title="Hapus">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      mobileContainer.innerHTML = filtered.map(item => `
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/20">${escapeHtml(item.category)}</span>
+              <h4 class="font-semibold text-white text-sm mt-1.5">${escapeHtml(item.activity)}</h4>
+            </div>
+            <button onclick="cycleStatus('${item.id}')">${getStatusBadge(item.status)}</button>
+          </div>
+          <p class="text-xs text-slate-300 bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/80 leading-relaxed">
+            ${escapeHtml(item.notes)}
+          </p>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-xs text-slate-400">
+            <div>
+              <span class="font-semibold text-blue-200">${escapeHtml(item.admin)}</span> • ${item.shift} (${item.time})
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="editLog('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-blue-300">Edit</button>
+              <button onclick="deleteLog('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-rose-400">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openModal() {
+      document.getElementById('auditForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('modalTitle').textContent = 'Tambah Log Audit Aktivitas';
+      document.getElementById('inputDate').value = getTodayDate();
+      const now = new Date();
+      document.getElementById('inputTime').value = now.toTimeString().slice(0, 5);
+      document.getElementById('auditModal').classList.remove('hidden');
+      document.getElementById('auditModal').classList.add('flex');
+    }
+
+    function closeModal() {
+      document.getElementById('auditModal').classList.add('hidden');
+      document.getElementById('auditModal').classList.remove('flex');
+    }
+
+    function saveLog(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const entry = {
+        id: editId || 'LOG-' + Date.now(),
+        date: document.getElementById('inputDate').value,
+        time: document.getElementById('inputTime').value,
+        admin: document.getElementById('inputAdmin').value.trim(),
+        shift: document.getElementById('inputShift').value,
+        category: document.getElementById('inputCategory').value,
+        status: document.getElementById('inputStatus').value,
+        activity: document.getElementById('inputActivity').value.trim(),
+        notes: document.getElementById('inputNotes').value.trim()
+      };
+
+      if (editId) {
+        const idx = logs.findIndex(l => l.id === editId);
+        if (idx !== -1) logs[idx] = entry;
+        showToast('Log audit berhasil diperbarui');
+      } else {
+        logs.unshift(entry);
+        showToast('Log audit baru ditambahkan');
+      }
+
+      persistLogs();
+      closeModal();
+      renderLogs();
+    }
+
+    function editLog(id) {
+      const item = logs.find(l => l.id === id);
+      if (!item) return;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('modalTitle').textContent = 'Edit Log Audit Aktivitas';
+      document.getElementById('inputDate').value = item.date;
+      document.getElementById('inputTime').value = item.time;
+      document.getElementById('inputAdmin').value = item.admin;
+      document.getElementById('inputShift').value = item.shift;
+      document.getElementById('inputCategory').value = item.category;
+      document.getElementById('inputStatus').value = item.status;
+      document.getElementById('inputActivity').value = item.activity;
+      document.getElementById('inputNotes').value = item.notes;
+
+      document.getElementById('auditModal').classList.remove('hidden');
+      document.getElementById('auditModal').classList.add('flex');
+    }
+
+    function deleteLog(id) {
+      if (!confirm('Hapus log audit ini?')) return;
+      logs = logs.filter(l => l.id !== id);
+      persistLogs();
+      renderLogs();
+      showToast('Log audit dihapus');
+    }
+
+    function cycleStatus(id) {
+      const order = ['Sesuai SOP', 'Peringatan', 'Pelanggaran'];
+      const item = logs.find(l => l.id === id);
+      if (!item) return;
+      const nextIdx = (order.indexOf(item.status) + 1) % order.length;
+      item.status = order[nextIdx];
+      persistLogs();
+      renderLogs();
+      showToast(`Status diubah ke: ${item.status}`);
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterDate').value = '';
+      document.getElementById('filterShift').value = 'ALL';
+      document.getElementById('filterStatus').value = 'ALL';
+      renderLogs();
+    }
+
+    function copySummaryReport() {
+      const filtered = getFilteredLogs();
+      if (filtered.length === 0) {
+        showToast('Tidak ada data log untuk disalin');
+        return;
+      }
+      const ok = filtered.filter(i => i.status === 'Sesuai SOP').length;
+      const warn = filtered.filter(i => i.status === 'Peringatan').length;
+      const viol = filtered.filter(i => i.status === 'Pelanggaran').length;
+
+      let text = `*LAPORAN AUDIT AKTIVITAS ADMIN*\n`;
+      text += `Total Log: ${filtered.length} | Sesuai SOP: ${ok} | Peringatan: ${warn} | Pelanggaran: ${viol}\n`;
+      text += `------------------------------------\n`;
+      filtered.forEach((item, idx) => {
+        const icon = item.status === 'Sesuai SOP' ? '✅' : (item.status === 'Peringatan' ? '⚠️' : '🚨');
+        text += `${idx + 1}. [${item.date} ${item.time}] *${item.admin}* (Shift ${item.shift})\n`;
+        text += `   ${icon} ${item.status} - ${item.activity}\n`;
+        text += `   Catatan: ${item.notes}\n\n`;
+      });
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Laporan tersalin ke clipboard (siap paste ke WA/Telegram)');
+      });
+    }
+
+    function exportToCSV() {
+      const filtered = getFilteredLogs();
+      if (filtered.length === 0) {
+        showToast('Tidak ada data untuk diexport');
+        return;
+      }
+      const headers = ['ID', 'Tanggal', 'Jam', 'Admin', 'Shift', 'Kategori', 'Aktivitas', 'Catatan', 'Status'];
+      const rows = filtered.map(i => [
+        i.id, i.date, i.time, i.admin, i.shift, i.category, i.activity, i.notes, i.status
+      ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `Laporan_Audit_Admin_${getTodayDate()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('File CSV berhasil diunduh');
+    }
+
+    // Init
+    renderLogs();
+  </script>
+</body>
+</html>
